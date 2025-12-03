@@ -1,0 +1,48 @@
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import colors from 'colors';
+import User from './models/User.js';
+import connectDB from './config/db.js';
+
+dotenv.config();
+
+connectDB();
+
+const seedAdmin = async () => {
+  try {
+    await User.deleteMany();
+
+    const adminUser = {
+      name: 'Admin',
+      email: process.env.ADMIN_EMAIL,
+      password: process.env.ADMIN_PASSWORD,
+      role: 'admin',
+    };
+
+    await User.create(adminUser);
+
+    console.log('Admin Imported!'.green.inverse);
+    process.exit();
+  } catch (error) {
+    console.error(`${error}`.red.inverse);
+    process.exit(1);
+  }
+};
+
+const destroyData = async () => {
+  try {
+    await User.deleteMany();
+
+    console.log('Data Destroyed!'.red.inverse);
+    process.exit();
+  } catch (error) {
+    console.error(`${error}`.red.inverse);
+    process.exit(1);
+  }
+};
+
+if (process.argv[2] === '-d') {
+  destroyData();
+} else {
+  seedAdmin();
+}
